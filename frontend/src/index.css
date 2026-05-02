@@ -1,0 +1,110 @@
+/* index.css */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  /* On empêche le scroll "rebond" sur navigateur mobile */
+  overscroll-behavior: none; 
+}
+
+body {
+  /* Police moderne et lisible pour les rapports techniques */
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  
+  /* On utilise la couleur de fond Neumorphic par défaut */
+  background: #e0e5ec; 
+  color: #2c3e50;
+  
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  
+  /* Empêche le défilement global pour laisser l'App gérer ses propres zones de scroll */
+  overflow: hidden; 
+}
+
+/* --- CLASSES DE STRUCTURE POUR L'APP --- */
+
+.app-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 1000;
+  box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+}
+
+.main-content {
+  flex-grow: 1;
+  margin-left: 260px; /* Doit correspondre à la largeur de ta sidebar */
+  height: 100vh;
+  overflow-y: auto; /* Seul le contenu principal défile */
+  padding: 20px;
+}
+
+/* --- HARMONISATION DES ÉLÉMENTS --- */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  outline: none;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* Style Neumorphic pour les cartes (si tu veux l'utiliser) */
+.neumorphic-card {
+  background: #e0e5ec;
+  border-radius: 15px;
+  box-shadow: 9px 9px 16px rgb(163,177,198,0.6), 
+              -9px -9px 16px rgba(255,255,255, 0.5);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- SCROLLBARS MODERNES --- */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e0e5ec;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a3b1c6;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e67e22; /* Rappel orange SONABHY */
+}
+
+code {
+  font-family: 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+}
