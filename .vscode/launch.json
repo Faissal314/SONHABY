@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-FleetApplication<fleet>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.sonabhy.fleet.FleetApplication",
+            "projectName": "fleet",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
