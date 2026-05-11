@@ -20,6 +20,7 @@ com\sonabhy\fleet\repositories\MissionRepository.class
 com\sonabhy\fleet\config\WebConfig.class
 com\sonabhy\fleet\FleetApplication.class
 com\sonabhy\fleet\services\ChauffeurService.class
+com\sonabhy\fleet\controllers\MissionController.class
 com\sonabhy\fleet\utils\DateUtils.class
 com\sonabhy\fleet\models\Mission.class
 com\sonabhy\fleet\services\MissionService.class
