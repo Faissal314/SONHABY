@@ -1,0 +1,17 @@
+# Claude Code — dossier interne, ne jamais committer
+.claude/
+
+# Build Maven
+target/
+
+# Fichiers IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs
+*.log
+
+# Variables d'environnement
+.env
+.env.local

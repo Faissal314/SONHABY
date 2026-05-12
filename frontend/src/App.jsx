@@ -151,7 +151,7 @@ const App = () => {
         <section className="p-4">
           
           {/* 1. TABLEAU DE BORD */}
-          {activeTab === 'dashboard' && <Dashboard data={data} />}
+          {activeTab === 'dashboard' && <Dashboard />}
 
           {/* 2. PARC AUTOMOBILE */}
           {activeTab === 'parc' && (
