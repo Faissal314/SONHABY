@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import entretienService from '../services/entretienService';
-import axios from 'axios'; // Pour charger les véhicules directement
+import api from '../lib/api';
 
 const EntretienForm = () => {
     const navigate = useNavigate();
@@ -19,8 +19,8 @@ const EntretienForm = () => {
     useEffect(() => {
         const fetchVehicules = async () => {
             try {
-                const res = await axios.get('http://localhost:8081/api/vehicules');
-                setVehicules(res.data);
+                const res = await api.get('/vehicules');
+                setVehicules(Array.isArray(res.data) ? res.data : []);
             } catch (err) {
                 console.error("Erreur lors du chargement des véhicules", err);
             }

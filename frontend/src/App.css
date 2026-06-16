@@ -67,11 +67,41 @@ body {
   box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
 }
 
-/* Zone de contenu principale */
+/* ==========================================================================
+   Zone de contenu principale (CORRIGÉE POUR LE SCROLL)
+   ========================================================================== */
 main {
   flex-grow: 1;
+  margin-left: var(--sidebar-width); /* Laisse la place pour la sidebar fixe */
   background-color: var(--bg-light);
-  min-height: 100vh;
+  height: 100vh;                     /* Fixe la hauteur à la taille de l'écran */
+  overflow-y: auto;                  /* Active le scroll vertical de la zone droite */
+  box-sizing: border-box;
+  padding: 20px;                     /* Optionnel : ajoute un bel espace autour du contenu */
+}
+
+/* Scrollbar personnalisée pour la Sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Support pour Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
 }
 
 /* Cartes du Dashboard */
@@ -86,21 +116,247 @@ main {
   box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important;
 }
 
-/* Page de Login */
-.login-container {
-  background: linear-gradient(135deg, var(--sonabhy-dark-blue) 0%, #0d1a33 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ==========================================================================
+   Page de Login - Style Split-Screen SONABHY (Anti-Conflit Bootstrap)
+   ========================================================================== */
+
+.split-login-container {
+  display: flex !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  background-color: #ffffff !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 99999 !important;
+  overflow: hidden !important;
 }
 
-.login-box {
-  background: white;
-  padding: 2.5rem;
-  border-radius: 20px;
-  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
-  width: 100%;
-  max-width: 400px;
+/* Section Gauche (Bleu nuit de la maquette) */
+.gparc-left-pane {
+  flex: 0 0 42% !important;
+  max-width: 42% !important;
+  background-color: var(--sonabhy-dark-blue) !important;
+  color: #ffffff !important;
+  padding: 50px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  box-sizing: border-box !important;
+  height: 100% !important;
+}
+
+.gparc-logo-area {
+  display: flex !important;
+  align-items: center !important;
+  gap: 15px !important;
+}
+
+.gparc-logo-circle {
+  width: 45px !important;
+  height: 45px !important;
+  background-color: #e87171 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+}
+
+.gparc-logo-text h1 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  letter-spacing: 0.5px !important;
+  color: #ffffff !important;
+}
+
+.gparc-logo-text p {
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+  margin: 0 !important;
+}
+
+.gparc-center-content {
+  margin: auto 0 !important;
+}
+
+.gparc-center-content h2 {
+  font-size: 36px !important;
+  font-weight: 800 !important;
+  margin: 0 0 15px 0 !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+}
+
+.gparc-red-bar {
+  width: 45px !important;
+  height: 4px !important;
+  background-color: #e87171 !important;
+  margin-top: 10px !important;
+}
+
+.gparc-description {
+  font-size: 14px !important;
+  color: #cbd5e1 !important;
+  line-height: 1.6 !important;
+  max-width: 360px !important;
+  margin-bottom: 35px !important;
+}
+
+.gparc-features {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+}
+
+.gparc-feature-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 15px !important;
+  font-size: 13.5px !important;
+  color: #e2e8f0 !important;
+}
+
+.gparc-feature-icon {
+  width: 32px !important;
+  height: 32px !important;
+  background-color: #1e293b !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #e87171 !important;
+}
+
+/* Section Droite (Formulaire Blanc) */
+.gparc-right-pane {
+  flex: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: #ffffff !important;
+  padding: 40px !important;
+  box-sizing: border-box !important;
+  height: 100% !important;
+}
+
+.gparc-form-box {
+  width: 100% !important;
+  max-width: 400px !important;
+}
+
+.gparc-form-header h2 {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin: 0 0 5px 0 !important;
+}
+
+.gparc-form-header p {
+  font-size: 14px !important;
+  color: #64748b !important;
+  margin: 0 0 30px 0 !important;
+}
+
+.gparc-input-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-bottom: 22px !important;
+}
+
+.gparc-input-group label {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.gparc-input-field {
+  position: relative !important;
+}
+
+.gparc-field-icon {
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important; /* Corrigé : ajout du symbole % manquant */
+  transform: translateY(-50%) !important;
+  color: #94a3b8 !important;
+  font-size: 14px !important;
+  z-index: 10 !important;
+}
+
+.gparc-input-field input {
+  width: 100% !important;
+  padding: 14px 14px 14px 42px !important;
+  background-color: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  transition: all 0.2s !important;
+}
+
+.gparc-input-field input:focus {
+  border-color: #e87171 !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(232, 113, 113, 0.1) !important;
+}
+
+.gparc-form-options {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  font-size: 13px !important;
+  margin-bottom: 30px !important;
+}
+
+.gparc-remember {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  color: #475569 !important;
+  cursor: pointer !important;
+}
+
+.gparc-forgot {
+  color: #e87171 !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+}
+
+.gparc-submit-btn {
+  width: 100% !important;
+  padding: 14px !important;
+  background-color: #e87171 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s !important;
+}
+
+.gparc-submit-btn:hover {
+  background-color: #dc5f5f !important;
+}
+
+.gparc-back-home {
+  display: block !important;
+  text-align: center !important;
+  margin-top: 25px !important;
+  color: #64748b !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
 }
 
 /* Tableaux et Listes */
@@ -137,7 +393,7 @@ main {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Personnalisation de la scrollbar */
+/* Personnalisation globale de la scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }

@@ -1,36 +1,32 @@
-/**
- * Service d'authentification pour la SONABHY
- * Note : Axios et API_URL ont été retirés car ils n'étaient pas utilisés
- * dans cette phase de simulation.
- */
+import api from '../lib/api';
 
 const login = async (username, password) => {
-    // === MODE SIMULATION (SANS BACKEND) ===
-    // Cette promesse simule une réponse immédiate du serveur
-    return new Promise((resolve) => {
-        const mockUser = { 
-            username: username || "Admin", 
-            token: "fake-jwt-token-sonabhy",
-            email: "admin@sonabhy.bf",
-            role: "ADMIN"
-        };
-        
-        // On enregistre l'utilisateur dans le stockage local du navigateur
-        localStorage.setItem("user", JSON.stringify(mockUser));
-        
-        console.log("Connexion simulée avec succès !");
-        resolve(mockUser);
+    const response = await api.post('/auth/login', {
+        username,
+        password,
     });
+
+    const user = response.data;
+    if (!user?.token) {
+        throw new Error('Échec de l’authentification');
+    }
+
+    const normalizedRole = user.role?.startsWith('ROLE_') ? user.role.replace('ROLE_', '') : user.role;
+    const savedUser = {
+        ...user,
+        role: normalizedRole,
+    };
+
+    localStorage.setItem('fleet_user', JSON.stringify(savedUser));
+    return savedUser;
 };
 
 const logout = () => {
-    localStorage.removeItem("user");
-    // On recharge pour réinitialiser l'état de l'application
-    window.location.reload(); 
+    localStorage.removeItem('fleet_user');
 };
 
 const getCurrentUser = () => {
-    const userStr = localStorage.getItem("user");
+    const userStr = localStorage.getItem('fleet_user');
     if (!userStr) return null;
     try {
         return JSON.parse(userStr);
@@ -40,15 +36,23 @@ const getCurrentUser = () => {
 };
 
 const isAuthenticated = () => {
-    return localStorage.getItem("user") !== null;
+    return localStorage.getItem('fleet_user') !== null;
 };
 
-// Exportation de l'objet service
+const hasRole = (roles) => {
+    const user = getCurrentUser();
+    if (!user || !roles) return false;
+    const normalizedRole = user.role?.toUpperCase();
+    return Array.isArray(roles) ? roles.includes(normalizedRole) : normalizedRole === roles;
+};
+
+// Exportation de l'objet service centralisé
 const authService = { 
     login, 
     logout, 
     getCurrentUser, 
-    isAuthenticated 
+    isAuthenticated,
+    hasRole
 };
 
 export default authService;

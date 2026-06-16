@@ -62,8 +62,11 @@ public class Utilisateur implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Ajoute le préfixe ROLE_ si nécessaire pour Spring Security
-        return List.of(new SimpleGrantedAuthority(role));
+        String normalizedRole = role == null ? "" : role.trim();
+        if (!normalizedRole.startsWith("ROLE_")) {
+            normalizedRole = "ROLE_" + normalizedRole;
+        }
+        return List.of(new SimpleGrantedAuthority(normalizedRole));
     }
 
     @Override

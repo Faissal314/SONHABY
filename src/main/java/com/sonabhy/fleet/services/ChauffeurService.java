@@ -5,7 +5,7 @@ import com.sonabhy.fleet.repositories.ChauffeurRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.lang.NonNull;
 import java.util.List;
-import java.util.Optional; // L'import est maintenant utilisé !
+import java.util.Optional;
 
 @Service
 public class ChauffeurService {
@@ -14,6 +14,14 @@ public class ChauffeurService {
 
     public ChauffeurService(ChauffeurRepository chauffeurRepository) {
         this.chauffeurRepository = chauffeurRepository;
+    }
+
+    /**
+     * Retourne le nombre total de chauffeurs enregistrés.
+     * Utilisé pour les statistiques du tableau de bord.
+     */
+    public long countChauffeurs() {
+        return chauffeurRepository.count();
     }
 
     /**

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 
 const ParcAutomobile = () => {
     const [vehicules, setVehicules] = useState([]);
@@ -28,7 +28,7 @@ const ParcAutomobile = () => {
     const fetchVehicules = async () => {
         setLoading(true);
         try {
-            const response = await axios.get('http://localhost:8081/api/vehicules');
+            const response = await api.get('/vehicules');
             setVehicules(response.data);
             setFilteredVehicules(response.data);
             setError(null);
@@ -70,10 +70,10 @@ const ParcAutomobile = () => {
 
             if (isEditing) {
                 // PUT : /api/vehicules/{id}
-                await axios.put(`http://localhost:8081/api/vehicules/${currentVehicule.id}`, payload);
+                await api.put(`/vehicules/${currentVehicule.id}`, payload);
             } else {
                 // POST : /api/vehicules/ajouter (comme défini dans ton @PostMapping)
-                await axios.post('http://localhost:8081/api/vehicules/ajouter', payload);
+                await api.post('/vehicules/ajouter', payload);
             }
             
             setShowForm(false);
@@ -88,7 +88,7 @@ const ParcAutomobile = () => {
     const handleDelete = async (id) => {
         if (window.confirm("Supprimer ce véhicule du parc automobile ?")) {
             try {
-                await axios.delete(`http://localhost:8081/api/vehicules/${id}`);
+                await api.delete(`/vehicules/${id}`);
                 fetchVehicules();
             } catch (err) {
                 alert("Erreur lors de la suppression.");

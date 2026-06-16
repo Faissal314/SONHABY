@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -29,8 +30,11 @@ public class SecurityConfig {
     private final UtilisateurRepository utilisateurRepository;
     private final AuthenticationConfiguration authenticationConfiguration;
 
-    // L'injection par constructeur utilise maintenant les deux champs (Plus de warning !)
-    public SecurityConfig(UtilisateurRepository utilisateurRepository, 
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    public SecurityConfig(UtilisateurRepository utilisateurRepository,
                           AuthenticationConfiguration authenticationConfiguration) {
         this.utilisateurRepository = utilisateurRepository;
         this.authenticationConfiguration = authenticationConfiguration;
@@ -43,14 +47,43 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // 1. Endpoints publics (Authentification, Erreurs, Ressources statiques)
                 .requestMatchers(
-                    new AntPathRequestMatcher("/api/**"),
+                    new AntPathRequestMatcher("/api/auth/**"),
                     new AntPathRequestMatcher("/login"),
                     new AntPathRequestMatcher("/error"),
                     new AntPathRequestMatcher("/resources/**")
                 ).permitAll()
+
+                // 2. Accès Système GPS (Synchronisation temps réel, kilométrage, excès de vitesse)
+                .requestMatchers(
+                    new AntPathRequestMatcher("/api/gps/**")
+                ).hasAnyRole("GPS", "ADMIN")
+
+                // 3. Accès Gestionnaire de Parc
+                .requestMatchers(
+                    new AntPathRequestMatcher("/api/vehicules/**"),
+                    new AntPathRequestMatcher("/api/entretiens/**"),
+                    new AntPathRequestMatcher("/api/statistiques/**")
+                ).hasAnyRole("GESTIONNAIRE", "ADMIN")
+
+                // 4. Accès Missions, Tâches et Chauffeurs pour les acteurs autorisés
+                .requestMatchers(
+                    new AntPathRequestMatcher("/api/missions/**"),
+                    new AntPathRequestMatcher("/api/taches/**"),
+                    new AntPathRequestMatcher("/api/chauffeurs/**")
+                ).hasAnyRole("CHAUFFEUR", "GESTIONNAIRE", "ADMIN")
+
+                // 5. Accès Administrateur uniquement (Paramètres globaux, gestion des comptes utilisateurs)
+                .requestMatchers(
+                    new AntPathRequestMatcher("/api/admin/**"),
+                    new AntPathRequestMatcher("/api/utilisateurs/**")
+                ).hasRole("ADMIN")
+
+                // Tout le reste nécessite une authentification
                 .anyRequest().authenticated()
             )
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable());
 
@@ -58,17 +91,17 @@ public class SecurityConfig {
     }
 
     /**
-     * Cette méthode remplace l'InMemoryUserDetailsManager.
-     * Elle va chercher l'utilisateur dans la table 'utilisateur' de MySQL.
+     * Va chercher l'utilisateur dans la table de la base de données.
+     * Convertit l'enum du rôle en String compréhensible par Spring Security.
      */
     @Bean
     public UserDetailsService userDetailsService() {
         return email -> utilisateurRepository.findByEmail(email)
-                .map(u -> User.withUsername(u.getEmail())
-                        .password(u.getPassword())
-                        .roles(u.getRole()) // Assure-toi que u.getRole() renvoie "ADMIN" ou "USER"
-                        .build())
-                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé avec l'email : " + email));
+            .map(u -> User.withUsername(u.getEmail())
+                .password(u.getPassword())
+                .roles(u.getRole()) // u.getRole() renvoie déjà un String, pas besoin de .name() !
+                .build())
+            .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé avec l'email : " + email));
     }
 
     @Bean
@@ -84,7 +117,14 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:3000", "http://127.0.0.1:3000"));
+        config.setAllowedOrigins(List.of(
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173"
+        ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Authorization"));

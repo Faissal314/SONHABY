@@ -36,9 +36,7 @@ Toujours par constructeur. Jamais `@Autowired` sur un champ.
 Toujours retourner `Optional<T>`, jamais `T` nullable.
 
 **Null type safety**  
-Quand `getId_x()` retourne un `Long` nullable (JPA) et que la méthode cible attend `@NonNull Long`, utiliser `Objects.requireNonNull()` après la vérification null explicite.
-
-**`@CrossOrigin` sur les controllers**  
+Quand `getId_x()` retourne un `Long` nullable (JPA) et que la méthode cible attend `@NonNull Long`, utiliser `Objects.requireNonNull()` après la vérification nulgf
 Interdit. Le CORS est configuré globalement dans `SecurityConfig` via le bean `CorsConfigurationSource`.
 
 ---

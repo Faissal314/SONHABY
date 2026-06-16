@@ -1,10 +1,6 @@
-import axios from 'axios';
+import api from '../lib/api';
 
-/**
- * URL de base pour les missions. 
- * Note : Le port 8081 correspond à ta configuration Spring Boot.
- */
-const API_URL = 'http://localhost:8081/api/missions';
+const API_URL = '/missions';
 
 const missionService = {
     
@@ -14,7 +10,7 @@ const missionService = {
      */
     getAll: async () => {
         try {
-            const response = await axios.get(API_URL);
+            const response = await api.get(API_URL);
             return Array.isArray(response.data) ? response.data : [];
         } catch (error) {
             console.error('Erreur lors de la récupération des missions:', error);
@@ -28,7 +24,7 @@ const missionService = {
      */
     getById: async (id) => {
         try {
-            const response = await axios.get(`${API_URL}/${id}`);
+            const response = await api.get(`${API_URL}/${id}`);
             return response.data;
         } catch (error) {
             console.error(`Erreur lors de la récupération de la mission ${id}:`, error);
@@ -42,7 +38,7 @@ const missionService = {
      */
     create: async (missionData) => {
         try {
-            const response = await axios.post(API_URL, missionData);
+            const response = await api.post(API_URL, missionData);
             return response.data;
         } catch (error) {
             console.error('Erreur lors de la création de la mission:', error);
@@ -57,7 +53,7 @@ const missionService = {
      */
     update: async (id, missionData) => {
         try {
-            const response = await axios.put(`${API_URL}/${id}`, missionData);
+            const response = await api.put(`${API_URL}/${id}`, missionData);
             return response.data;
         } catch (error) {
             console.error(`Erreur lors de la mise à jour de la mission ${id}:`, error);
@@ -71,7 +67,7 @@ const missionService = {
      */
     delete: async (id) => {
         try {
-            await axios.delete(`${API_URL}/${id}`);
+            await api.delete(`${API_URL}/${id}`);
             return true;
         } catch (error) {
             console.error(`Erreur lors de la suppression de la mission ${id}:`, error);

@@ -45,11 +45,16 @@ public class AuthController {
 
             final UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
             final String token = jwtService.generateToken(userDetails);
+            final String authority = userDetails.getAuthorities().stream()
+                .findFirst()
+                .map(grantedAuthority -> grantedAuthority.getAuthority())
+                .orElse("");
+            final String normalizedRole = authority.startsWith("ROLE_") ? authority.substring(5) : authority;
 
             Map<String, Object> response = new HashMap<>();
             response.put("token", token);
             response.put("username", userDetails.getUsername());
-            response.put("role", userDetails.getAuthorities());
+            response.put("role", normalizedRole);
 
             return ResponseEntity.ok(response);
 

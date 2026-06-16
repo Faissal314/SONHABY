@@ -3,9 +3,7 @@ import { Modal, Button, Form, Table } from 'react-bootstrap';
 import { Wrench, Plus, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import entretienService from '../services/entretienService';
-import axios from 'axios';
-
-const API_VEHICULES = 'http://localhost:8081/api/vehicules';
+import api from '../lib/api';
 
 const emptyForm = {
   type_entretien: '',
@@ -32,8 +30,8 @@ const Entretiens = () => {
 
   useEffect(() => {
     fetchEntretiens();
-    axios.get(API_VEHICULES)
-      .then(r => setVehicules(r.data))
+    api.get('/vehicules')
+      .then(r => setVehicules(Array.isArray(r.data) ? r.data : []))
       .catch(() => {});
   }, []);
 

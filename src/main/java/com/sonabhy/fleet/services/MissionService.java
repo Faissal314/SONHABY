@@ -16,15 +16,15 @@ import java.util.Optional;
 @Service
 public class MissionService {
 
-    private final MissionRepository   missionRepository;
-    private final VehiculeService     vehiculeService;
+    private final MissionRepository missionRepository;
+    private final VehiculeService vehiculeService;
     private final ChauffeurRepository chauffeurRepository;
 
     public MissionService(MissionRepository missionRepository,
                           VehiculeService vehiculeService,
                           ChauffeurRepository chauffeurRepository) {
-        this.missionRepository   = missionRepository;
-        this.vehiculeService     = vehiculeService;
+        this.missionRepository = missionRepository;
+        this.vehiculeService = vehiculeService;
         this.chauffeurRepository = chauffeurRepository;
     }
 
@@ -41,6 +41,7 @@ public class MissionService {
         Vehicule vehicule = validerVehiculeDisponible(mission);
         Chauffeur chauffeur = validerChauffeur(mission);
 
+        // Adaptation faite ici : getId_vehicule()
         vehiculeService.changerStatut(Objects.requireNonNull(vehicule.getId_vehicule()), "En Mission");
 
         mission.setVehicule(vehicule);
@@ -69,15 +70,17 @@ public class MissionService {
                 .orElseThrow(() -> new RuntimeException("Mission introuvable : " + id));
 
         if (mission.getVehicule() != null) {
+            // Adaptation faite ici : getId_vehicule()
             Long vid = Objects.requireNonNull(mission.getVehicule().getId_vehicule());
             vehiculeService.changerStatut(vid, "Disponible");
         }
         missionRepository.deleteById(id);
     }
 
-    // ── Validations privées ────────────────────────────────────────
+    // ── Validations privées
 
     private Vehicule validerVehiculeDisponible(Mission mission) {
+        // Adaptation faite ici : getId_vehicule()
         if (mission.getVehicule() == null || mission.getVehicule().getId_vehicule() == null) {
             throw new IllegalArgumentException("L'ID du véhicule est obligatoire.");
         }
@@ -91,10 +94,11 @@ public class MissionService {
     }
 
     private Chauffeur validerChauffeur(Mission mission) {
-        if (mission.getChauffeur() == null || mission.getChauffeur().getId_chauffeur() == null) {
+        // Reste sur getId() suite à la mise à jour de ton entité Chauffeur
+        if (mission.getChauffeur() == null || mission.getChauffeur().getId() == null) {
             throw new IllegalArgumentException("L'ID du chauffeur est obligatoire.");
         }
-        Long chauffeurId = Objects.requireNonNull(mission.getChauffeur().getId_chauffeur());
+        Long chauffeurId = Objects.requireNonNull(mission.getChauffeur().getId());
         return chauffeurRepository.findById(chauffeurId)
                 .orElseThrow(() -> new RuntimeException("Chauffeur introuvable."));
     }

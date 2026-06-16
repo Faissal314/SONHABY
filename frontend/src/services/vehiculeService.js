@@ -1,20 +1,16 @@
-// Au lieu d'importer axios, on utilise une simulation
-import { Donnee } from "./dataVehicule.js";
-
+import api from '../lib/api';
 
 const vehiculeService = {
     
-    // Récupérer la flotte complète (Simulé)
+    // Récupérer la flotte complète depuis le backend
     getAll: async () => {
-        return new Promise((resolve) => {
-            /*
-            const mockVehicules = [
-                { id: 1, immatriculation: "4567-BF", marque: "Toyota", modele: "Hilux", statut: "Disponible", kilometrage: 12500, type_moteur: "Diesel" },
-                { id: 2, immatriculation: "8821-BF", marque: "Mitsubishi", modele: "L200", statut: "En Mission", kilometrage: 45000, type_moteur: "Essence" },
-            ];
-            resolve(mockVehicules);*/
- 
-        });
+        try {
+            const response = await api.get('/vehicules');
+            return Array.isArray(response.data) ? response.data : [];
+        } catch (error) {
+            console.error('Erreur lors de la récupération des véhicules :', error);
+            return [];
+        }
     },
 
     // Ajouter un nouveau véhicule (Simulé)

@@ -1,7 +1,6 @@
-import axios from 'axios';
+import api from '../lib/api';
 
-// L'URL de base pointe vers ton backend Spring Boot (Port 8081)
-const API_URL = 'http://localhost:8081/api/entretiens';
+const API_URL = '/entretiens';
 
 /**
  * NOTE : Pas besoin de getAuthHeaders() ici ! 
@@ -14,7 +13,7 @@ const entretienService = {
     // Récupérer la liste complète des entretiens
     getAll: async () => {
         try {
-            const response = await axios.get(API_URL);
+            const response = await api.get(API_URL);
             // On s'assure de renvoyer un tableau vide si aucune donnée
             return Array.isArray(response.data) ? response.data : [];
         } catch (error) {
@@ -26,7 +25,7 @@ const entretienService = {
     // Récupérer les détails d'un entretien spécifique
     getById: async (id) => {
         try {
-            const response = await axios.get(`${API_URL}/${id}`);
+            const response = await api.get(`${API_URL}/${id}`);
             return response.data;
         } catch (error) {
             console.error(`Erreur lors de la récupération de l'entretien ${id}:`, error);
@@ -37,7 +36,7 @@ const entretienService = {
     // Enregistrer une nouvelle maintenance (Vidange, réparation, etc.)
     create: async (entretienData) => {
         try {
-            const response = await axios.post(API_URL, entretienData);
+            const response = await api.post(API_URL, entretienData);
             return response.data;
         } catch (error) {
             console.error('Erreur lors de la création de l\'entretien:', error);
@@ -48,7 +47,7 @@ const entretienService = {
     // Modifier un entretien (ex: changer le statut de 'En cours' à 'Terminé')
     update: async (id, entretienData) => {
         try {
-            const response = await axios.put(`${API_URL}/${id}`, entretienData);
+            const response = await api.put(`${API_URL}/${id}`, entretienData);
             return response.data;
         } catch (error) {
             console.error(`Erreur lors de la mise à jour de l'entretien ${id}:`, error);
@@ -59,7 +58,7 @@ const entretienService = {
     // Supprimer un enregistrement d'entretien
     delete: async (id) => {
         try {
-            await axios.delete(`${API_URL}/${id}`);
+            await api.delete(`${API_URL}/${id}`);
             return true;
         } catch (error) {
             console.error(`Erreur lors de la suppression de l'entretien ${id}:`, error);

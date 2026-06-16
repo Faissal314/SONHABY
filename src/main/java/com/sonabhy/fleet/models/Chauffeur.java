@@ -11,7 +11,7 @@ public class Chauffeur {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_chauffeur")
-    private Long id_chauffeur;
+    private Long id;
 
     @Column(nullable = false)
     private String nom;
@@ -19,22 +19,21 @@ public class Chauffeur {
     @Column(nullable = false)
     private String prenom;
 
+    @Column(name = "telephone") 
     private String telephone;
 
     @Column(name = "num_permis", unique = true)
     private String num_permis;
 
-    // Relation inverse : Un chauffeur peut avoir plusieurs missions
-    @OneToMany(mappedBy = "chauffeur")
+    // CORRECTION : Ajout du CascadeType.REMOVE pour éviter l'erreur 500 de contrainte SQL
+    @OneToMany(mappedBy = "chauffeur", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @JsonIgnore
     private List<Mission> missions;
 
-    // Constructeur vide (Obligatoire pour JPA)
     public Chauffeur() {}
 
-    // Getters et Setters standards
-    public Long getId_chauffeur() { return id_chauffeur; }
-    public void setId_chauffeur(Long id_chauffeur) { this.id_chauffeur = id_chauffeur; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = nom; }
@@ -51,7 +50,7 @@ public class Chauffeur {
     public List<Mission> getMissions() { return missions; }
     public void setMissions(List<Mission> missions) { this.missions = missions; }
 
-    // Ta méthode utilitaire personnalisée
+    @Transient
     public String getNomComplet() { 
         return (nom != null ? nom : "") + " " + (prenom != null ? prenom : ""); 
     }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../../lib/api';
 import { Modal, Button, Form, Table } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 
@@ -14,8 +14,8 @@ const VehiculeList = () => {
     });
 
     const fetchVehicules = async () => {
-        const res = await axios.get('http://localhost:8081/api/vehicules');
-        setVehicules(res.data);
+        const res = await api.get('/vehicules');
+        setVehicules(Array.isArray(res.data) ? res.data : []);
     };
 
     useEffect(() => { fetchVehicules(); }, []);
@@ -35,8 +35,8 @@ const VehiculeList = () => {
     // Actions "Ajouter" et "Modifier"
     const handleSave = async (e) => {
         e.preventDefault();
-        if (editMode) await axios.put(`http://localhost:8081/api/vehicules/${formData.id_vehicule}`, formData);
-        else await axios.post('http://localhost:8081/api/vehicules', formData);
+        if (editMode) await api.put(`/vehicules/${formData.id_vehicule}`, formData);
+        else await api.post('/vehicules', formData);
         setShowModal(false);
         fetchVehicules();
     };
@@ -49,7 +49,7 @@ const VehiculeList = () => {
         if (!window.confirm(msg)) return;
         const endpoint = versDisponible ? 'disponible' : 'annuler';
         try {
-            await axios.patch(`http://localhost:8081/api/vehicules/${v.id_vehicule}/${endpoint}`);
+            await api.patch(`/vehicules/${v.id_vehicule}/${endpoint}`);
             toast.success(versDisponible ? 'Véhicule remis Disponible' : 'Véhicule mis Indisponible');
             fetchVehicules();
         } catch {
@@ -61,7 +61,7 @@ const VehiculeList = () => {
     const handleDelete = async (id) => {
         if (!window.confirm("Supprimer définitivement ce véhicule ?")) return;
         try {
-            await axios.delete(`http://localhost:8081/api/vehicules/${id}`);
+            await api.delete(`/vehicules/${id}`);
             toast.success('Véhicule supprimé');
             fetchVehicules();
         } catch {

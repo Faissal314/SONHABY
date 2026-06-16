@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../../lib/api';
 import { Form, Button, Card, Row, Col } from 'react-bootstrap';
 
 const EntretienForm = ({ vehicules, onRefresh }) => {
@@ -16,7 +16,7 @@ const EntretienForm = ({ vehicules, onRefresh }) => {
         e.preventDefault();
         try {
             // Appel API vers ton backend Spring Boot
-            await axios.post('http://localhost:8081/api/entretiens', entretien);
+            await api.post('/entretiens', entretien);
             alert("Entretien enregistré avec succès !");
             
             // Réinitialisation du formulaire

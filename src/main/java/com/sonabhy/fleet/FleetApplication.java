@@ -34,8 +34,36 @@ public class FleetApplication {
                 repo.save(admin);
                 
                 System.out.println("----------------------------------------------");
-                System.out.println("SUCCÈS : Compte de test créé !");
+                System.out.println("SUCCÈS : Compte admin créé !");
                 System.out.println("Email : admin@sonabhy.bf");
+                System.out.println("Password : 123456");
+                System.out.println("----------------------------------------------");
+            }
+
+            if (repo.findByEmail("gestionnaire@sonabhy.bf").isEmpty()) {
+                Utilisateur gestionnaire = new Utilisateur();
+                gestionnaire.setEmail("gestionnaire@sonabhy.bf");
+                gestionnaire.setPassword(encoder.encode("123456"));
+                gestionnaire.setRole("GESTIONNAIRE");
+                repo.save(gestionnaire);
+
+                System.out.println("----------------------------------------------");
+                System.out.println("SUCCÈS : Compte gestionnaire créé !");
+                System.out.println("Email : gestionnaire@sonabhy.bf");
+                System.out.println("Password : 123456");
+                System.out.println("----------------------------------------------");
+            }
+
+            if (repo.findByEmail("chauffeur@sonabhy.bf").isEmpty()) {
+                Utilisateur chauffeur = new Utilisateur();
+                chauffeur.setEmail("chauffeur@sonabhy.bf");
+                chauffeur.setPassword(encoder.encode("123456"));
+                chauffeur.setRole("CHAUFFEUR");
+                repo.save(chauffeur);
+
+                System.out.println("----------------------------------------------");
+                System.out.println("SUCCÈS : Compte chauffeur créé !");
+                System.out.println("Email : chauffeur@sonabhy.bf");
                 System.out.println("Password : 123456");
                 System.out.println("----------------------------------------------");
             }
