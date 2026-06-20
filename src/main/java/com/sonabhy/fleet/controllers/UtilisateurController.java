@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/utilisateurs")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class UtilisateurController {
 
     @Autowired

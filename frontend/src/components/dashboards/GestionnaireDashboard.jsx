@@ -1,9 +1,48 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../lib/api';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { Car, CheckCircle, MapPin, RefreshCw, Wrench, Users, Truck } from 'lucide-react';
+import {
+  Car, CheckCircle, MapPin, RefreshCw, Wrench, Users,
+  Truck, AlertTriangle, Activity, Calendar, Clock, TrendingUp,
+  BarChart2, ArrowUpRight, Fuel
+} from 'lucide-react';
 
 const INTERVALLE_MS = 30000;
+
+const StatCard = ({ label, desc, value, icon, gradient, sub }) => (
+  <div className="col-md-6 col-lg-4 col-xl" style={{ minWidth: '150px' }}>
+    <div
+      style={{
+        borderRadius: '20px', padding: '22px 18px',
+        background: gradient, color: '#fff',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+        transition: 'all 0.25s cubic-bezier(.4,0,.2,1)',
+        cursor: 'pointer', position: 'relative', overflow: 'hidden',
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.transform = 'translateY(-6px) scale(1.02)';
+        e.currentTarget.style.boxShadow = '0 16px 40px rgba(0,0,0,0.18)';
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.transform = 'translateY(0) scale(1)';
+        e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)';
+      }}
+    >
+      <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative' }}>
+        <div>
+          <div style={{ fontSize: '0.65rem', letterSpacing: '1.5px', textTransform: 'uppercase', opacity: 0.85, fontWeight: 700, marginBottom: '8px' }}>{label}</div>
+          <div style={{ fontSize: '2.4rem', fontWeight: 800, lineHeight: 1, marginBottom: '6px' }}>{value}</div>
+          <div style={{ fontSize: '0.78rem', opacity: 0.82, fontWeight: 500 }}>{desc}</div>
+          {sub && <div style={{ fontSize: '0.7rem', opacity: 0.75, marginTop: '4px', display: 'flex', alignItems: 'center', gap: '3px' }}><ArrowUpRight size={11} />{sub}</div>}
+        </div>
+        <div style={{ background: 'rgba(255,255,255,0.18)', borderRadius: '14px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }}>
+          {icon}
+        </div>
+      </div>
+    </div>
+  </div>
+);
 
 const GestionnaireDashboard = () => {
   const [vehicules, setVehicules] = useState([]);
@@ -16,31 +55,19 @@ const GestionnaireDashboard = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const promises = [
+      const [vRes, mRes, eRes, cRes] = await Promise.allSettled([
         api.get('/vehicules'),
         api.get('/missions'),
         api.get('/entretiens'),
         api.get('/chauffeurs/stats/count')
-      ];
-
-      const [vRes, mRes, eRes, cRes] = await Promise.allSettled(promises);
-      
-      if (vRes.status === 'fulfilled' && Array.isArray(vRes.value.data)) {
-        setVehicules(vRes.value.data);
-      }
-      if (mRes.status === 'fulfilled' && Array.isArray(mRes.value.data)) {
-        setMissions(mRes.value.data);
-      }
-      if (eRes.status === 'fulfilled' && Array.isArray(eRes.value.data)) {
-        setEntretiens(eRes.value.data);
-      }
-      if (cRes.status === 'fulfilled') {
-        setCountChauffeurs(cRes.value.data);
-      }
-
+      ]);
+      if (vRes.status === 'fulfilled' && Array.isArray(vRes.value.data)) setVehicules(vRes.value.data);
+      if (mRes.status === 'fulfilled' && Array.isArray(mRes.value.data)) setMissions(mRes.value.data);
+      if (eRes.status === 'fulfilled' && Array.isArray(eRes.value.data)) setEntretiens(eRes.value.data);
+      if (cRes.status === 'fulfilled') setCountChauffeurs(Number(cRes.value.data) || 0);
       setLastUpdate(new Date());
-    } catch (error) {
-      console.error("Erreur récupération stats :", error);
+    } catch (err) {
+      console.error('Erreur récupération stats :', err);
     } finally {
       setLoading(false);
     }
@@ -56,36 +83,82 @@ const GestionnaireDashboard = () => {
   const disponibles = vehicules.filter(v => v.statut === 'Disponible').length;
   const enMission = vehicules.filter(v => v.statut === 'En Mission').length;
   const indisponibles = vehicules.filter(v => v.statut === 'Indisponible').length;
-  const enEntretien = entretiens.filter(e => e.statut === 'En cours').length;
+  const tauxDispo = total > 0 ? Math.round((disponibles / total) * 100) : 0;
+  const missionsActives = missions.filter(m => m.statut === 'En cours').length;
+  const entretiensTotal = entretiens.length;
 
   const statsCards = [
-    { label: 'Parc Total', value: total, icon: <Truck size={35} />, bg: 'bg-primary', text: 'text-white' },
-    { label: 'Disponibles', value: disponibles, icon: <CheckCircle size={35} />, bg: 'bg-success', text: 'text-white' },
-    { label: 'En Mission', value: enMission, icon: <MapPin size={35} />, bg: 'bg-warning', text: 'text-dark' },
-    { label: 'En Entretien', value: enEntretien, icon: <Wrench size={35} />, bg: 'bg-danger', text: 'text-white' },
-    { label: 'Chauffeurs', value: countChauffeurs, icon: <Users size={35} />, bg: 'bg-info', text: 'text-white' },
+    {
+      label: 'Parc Total', desc: 'Véhicules gérés', value: total,
+      icon: <Truck size={26} />, gradient: 'linear-gradient(135deg,#1a365d,#2c5282)'
+    },
+    {
+      label: 'Disponibles', desc: `Taux : ${tauxDispo}%`, value: disponibles,
+      icon: <CheckCircle size={26} />, gradient: 'linear-gradient(135deg,#1a4731,#276749)',
+      sub: 'Prêts à l\'emploi'
+    },
+    {
+      label: 'En Mission', desc: 'Sur le terrain', value: enMission,
+      icon: <MapPin size={26} />, gradient: 'linear-gradient(135deg,#744210,#d69e2e)'
+    },
+    {
+      label: 'Entretiens', desc: `${entretiensTotal} total`, value: entretiensTotal,
+      icon: <Wrench size={26} />, gradient: 'linear-gradient(135deg,#742a2a,#c53030)',
+      sub: 'Maintenances totales'
+    },
+    {
+      label: 'Chauffeurs', desc: 'Personnel roulant', value: countChauffeurs,
+      icon: <Users size={26} />, gradient: 'linear-gradient(135deg,#1a365d,#2b6cb0)'
+    },
   ];
 
   const chartData = [
-    { name: 'Disponibles', value: disponibles, color: '#198754' },
-    { name: 'En Mission', value: enMission, color: '#ffc107' },
-    { name: 'En Entretien', value: enEntretien, color: '#dc3545' },
-    { name: 'Indisponibles', value: indisponibles - enEntretien, color: '#6c757d' },
-  ];
+    { name: 'Disponibles', value: disponibles, color: '#38a169' },
+    { name: 'En Mission', value: enMission, color: '#d69e2e' },
+    { name: 'Indisponibles', value: indisponibles, color: '#e53e3e' },
+  ].filter(d => d.value > 0);
 
   const recentMissions = [...missions].reverse().slice(0, 5);
-  const recentEntretiens = [...entretiens].reverse().slice(0, 3);
+  const recentEntretiens = [...entretiens].reverse().slice(0, 4);
+
+  const getStatusBadge = (statut) => {
+    const styles = {
+      'En cours':   { bg: '#fef3c7', color: '#92400e', border: '#fcd34d' },
+      'Complétée':  { bg: '#d1fae5', color: '#065f46', border: '#6ee7b7' },
+      'Planifiée':  { bg: '#dbeafe', color: '#1e40af', border: '#93c5fd' },
+      'Annulée':    { bg: '#fee2e2', color: '#991b1b', border: '#fca5a5' },
+    };
+    const s = styles[statut] || { bg: '#f3f4f6', color: '#374151', border: '#d1d5db' };
+    return (
+      <span style={{ padding: '3px 10px', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 700, background: s.bg, color: s.color, border: `1px solid ${s.border}` }}>
+        {statut || '—'}
+      </span>
+    );
+  };
 
   return (
-    <div className="container-fluid py-4" style={{ backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold m-0">📦 Gestion de Flotte</h2>
-        <div className="d-flex align-items-center gap-3">
-          {lastUpdate && <small className="text-muted">Dernière MàJ : {lastUpdate.toLocaleTimeString()}</small>}
+    <div style={{ backgroundColor: '#f0f4f8', borderRadius: '24px', padding: '24px', minHeight: '100%' }}>
+
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div>
+          <h2 style={{ fontWeight: 800, margin: 0, color: '#1a202c', fontSize: '1.4rem' }}>Suivi des Opérations</h2>
+          <p style={{ color: '#718096', margin: '4px 0 0', fontSize: '0.88rem' }}>Performance et disponibilité de la flotte</p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          {lastUpdate && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#718096', fontSize: '0.82rem' }}>
+              <Clock size={13} /> Mis à jour à {lastUpdate.toLocaleTimeString()}
+            </div>
+          )}
           <button
-            className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
-            onClick={fetchData}
-            disabled={loading}
+            onClick={fetchData} disabled={loading}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '6px',
+              padding: '8px 16px', borderRadius: '10px', border: '1.5px solid #e2e8f0',
+              background: '#fff', color: '#2d3748', fontWeight: 600, fontSize: '0.84rem',
+              cursor: loading ? 'not-allowed' : 'pointer'
+            }}
           >
             <RefreshCw size={14} style={loading ? { animation: 'spin 1s linear infinite' } : {}} />
             {loading ? 'Chargement…' : 'Actualiser'}
@@ -95,111 +168,193 @@ const GestionnaireDashboard = () => {
 
       {/* KPI Cards */}
       <div className="row g-3 mb-4">
-        {statsCards.map((card, idx) => (
-          <div key={idx} className="col-md-6 col-lg-4 col-xxl-2">
-            <div className={`card ${card.bg} ${card.text} p-3`} style={{ borderRadius: '10px', cursor: 'pointer', transition: 'transform 0.2s' }}
-                 onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
-                 onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
-              <div className="d-flex justify-content-between align-items-center">
-                <div>
-                  <small className="opacity-75">{card.label}</small>
-                  <h3 className="m-0 fw-bold">{card.value}</h3>
-                </div>
-                <div className="opacity-50">{card.icon}</div>
-              </div>
-            </div>
-          </div>
-        ))}
+        {statsCards.map((card, i) => <StatCard key={i} {...card} />)}
       </div>
 
-      {/* Main Charts */}
+      {/* Alert banners */}
+      {(indisponibles > 0 || missionsActives > 0) && (
+        <div style={{ display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' }}>
+          {indisponibles > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: '#fff5f5', border: '1px solid #fed7d7', borderRadius: '10px', color: '#c53030', fontSize: '0.85rem', fontWeight: 600 }}>
+              <AlertTriangle size={16} /> {indisponibles} véhicule{indisponibles > 1 ? 's' : ''} indisponible{indisponibles > 1 ? 's' : ''}
+            </div>
+          )}
+          {missionsActives > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: '#fffff0', border: '1px solid #fbd38d', borderRadius: '10px', color: '#744210', fontSize: '0.85rem', fontWeight: 600 }}>
+              <Activity size={16} /> {missionsActives} mission{missionsActives > 1 ? 's' : ''} en cours
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Chart + Indicateurs */}
       <div className="row g-3 mb-4">
         <div className="col-lg-7">
-          <div className="card p-4">
-            <h5 className="card-title mb-3">Distribution des Véhicules</h5>
-            {chartData.reduce((sum, item) => sum + item.value, 0) > 0 ? (
-              <ResponsiveContainer width="100%" height={350}>
+          <div style={{ background: '#fff', borderRadius: '20px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)', height: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <div style={{ background: 'linear-gradient(135deg,#1a365d,#2c5282)', borderRadius: '10px', padding: '8px', display: 'flex' }}>
+                <BarChart2 size={18} color="#fff" />
+              </div>
+              <div>
+                <h5 style={{ margin: 0, fontWeight: 700, color: '#1a202c' }}>Distribution des Véhicules</h5>
+                <small style={{ color: '#718096' }}>{total} véhicule{total !== 1 ? 's' : ''} au total</small>
+              </div>
+            </div>
+            {chartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={280}>
                 <PieChart>
-                  <Pie data={chartData} cx="50%" cy="50%" labelLine={false} outerRadius={120} fill="#8884d8" dataKey="value">
-                    {chartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
+                  <Pie data={chartData} cx="50%" cy="50%" innerRadius={65} outerRadius={105} dataKey="value" paddingAngle={3}>
+                    {chartData.map((e, i) => <Cell key={i} fill={e.color} />)}
                   </Pie>
-                  <Tooltip formatter={(value) => `${value} véhicule(s)`} />
-                  <Legend />
+                  <Tooltip formatter={(v, n) => [`${v} véhicule${v > 1 ? 's' : ''}`, n]} />
+                  <Legend iconType="circle" />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <p className="text-muted text-center">Aucun véhicule</p>
+              <div style={{ height: '280px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#a0aec0' }}>
+                <Car size={48} style={{ opacity: 0.3, marginBottom: '12px' }} />
+                <p style={{ margin: 0 }}>Aucun véhicule enregistré</p>
+              </div>
             )}
           </div>
         </div>
 
         <div className="col-lg-5">
-          <div className="card p-3">
-            <h5 className="card-title mb-3">Indicateurs Clés</h5>
-            <div className="list-group list-group-flush">
-              <div className="list-group-item d-flex justify-content-between align-items-center">
-                <span>Taux de disponibilité</span>
-                <span className="badge bg-success">{total > 0 ? Math.round((disponibles / total) * 100) : 0}%</span>
+          <div style={{ background: '#fff', borderRadius: '20px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)', height: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <div style={{ background: 'linear-gradient(135deg,#276749,#38a169)', borderRadius: '10px', padding: '8px', display: 'flex' }}>
+                <TrendingUp size={18} color="#fff" />
               </div>
-              <div className="list-group-item d-flex justify-content-between align-items-center">
-                <span>Missions actives</span>
-                <span className="badge bg-warning">{missions.filter(m => m.statut === 'En cours').length}</span>
+              <div>
+                <h5 style={{ margin: 0, fontWeight: 700, color: '#1a202c' }}>Indicateurs Clés</h5>
+                <small style={{ color: '#718096' }}>Performance opérationnelle</small>
               </div>
-              <div className="list-group-item d-flex justify-content-between align-items-center">
-                <span>Entretiens en attente</span>
-                <span className="badge bg-danger">{entretiens.filter(e => e.statut === 'Prévu').length}</span>
-              </div>
-              <div className="list-group-item d-flex justify-content-between align-items-center">
-                <span>Chauffeurs actifs</span>
-                <span className="badge bg-info">{countChauffeurs}</span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {[
+                { label: 'Taux de disponibilité', value: tauxDispo, color: '#38a169', icon: <CheckCircle size={15} /> },
+                { label: 'Véhicules en mission', value: total > 0 ? Math.round((enMission / total) * 100) : 0, color: '#d69e2e', icon: <MapPin size={15} /> },
+                { label: 'Indisponibles', value: total > 0 ? Math.round((indisponibles / total) * 100) : 0, color: '#e53e3e', icon: <AlertTriangle size={15} /> },
+              ].map((item, i) => (
+                <div key={i}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', color: '#4a5568', fontWeight: 600 }}>{item.icon} {item.label}</span>
+                    <span style={{ fontWeight: 800, color: item.color, fontSize: '0.9rem' }}>{item.value}%</span>
+                  </div>
+                  <div style={{ background: '#edf2f7', borderRadius: '6px', height: '8px', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${item.value}%`, background: item.color, borderRadius: '6px', transition: 'width 1s ease' }} />
+                  </div>
+                </div>
+              ))}
+              <div style={{ marginTop: '6px', padding: '14px', background: '#f7fafc', borderRadius: '12px', display: 'flex', justifyContent: 'space-around' }}>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontWeight: 800, fontSize: '1.3rem', color: '#1a202c' }}>{missions.length}</div>
+                  <div style={{ fontSize: '0.73rem', color: '#718096' }}>Missions</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontWeight: 800, fontSize: '1.3rem', color: '#1a202c' }}>{entretiensTotal}</div>
+                  <div style={{ fontSize: '0.73rem', color: '#718096' }}>Entretiens</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontWeight: 800, fontSize: '1.3rem', color: '#1a202c' }}>{countChauffeurs}</div>
+                  <div style={{ fontSize: '0.73rem', color: '#718096' }}>Chauffeurs</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Recent Activities */}
+      {/* Recent data */}
       <div className="row g-3">
-        <div className="col-lg-6">
-          <div className="card p-3">
-            <h5 className="card-title mb-3">Missions en cours</h5>
+        <div className="col-lg-7">
+          <div style={{ background: '#fff', borderRadius: '20px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <div style={{ background: 'linear-gradient(135deg,#744210,#d69e2e)', borderRadius: '10px', padding: '8px', display: 'flex' }}>
+                <MapPin size={18} color="#fff" />
+              </div>
+              <div>
+                <h5 style={{ margin: 0, fontWeight: 700, color: '#1a202c' }}>Missions en cours</h5>
+                <small style={{ color: '#718096' }}>{missions.length} mission{missions.length !== 1 ? 's' : ''} enregistrée{missions.length !== 1 ? 's' : ''}</small>
+              </div>
+            </div>
             {recentMissions.length > 0 ? (
-              <div style={{ maxHeight: '350px', overflowY: 'auto' }}>
-                {recentMissions.map((mission, idx) => (
-                  <div key={idx} className="border-bottom py-2 mb-2">
-                    <div className="d-flex justify-content-between">
-                      <small className="fw-bold">{mission.description}</small>
-                      <span className="badge bg-primary">{mission.statut}</span>
+              <div style={{ maxHeight: '340px', overflowY: 'auto' }}>
+                {recentMissions.map((m, i) => (
+                  <div key={i} style={{ padding: '12px', borderRadius: '12px', marginBottom: '8px', background: '#f7fafc', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 700, color: '#1a202c', fontSize: '0.88rem', marginBottom: '3px' }}>
+                        {m.objet_mission || '—'}
+                      </div>
+                      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.76rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                          <MapPin size={11} /> {m.destination || '—'}
+                        </span>
+                        {m.date_depart && (
+                          <span style={{ fontSize: '0.76rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                            <Calendar size={11} /> {m.date_depart}
+                          </span>
+                        )}
+                        {m.chauffeur && (
+                          <span style={{ fontSize: '0.76rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                            <Users size={11} /> {m.chauffeur.prenom} {m.chauffeur.nom}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <small className="text-muted">📍 {mission.destination}</small>
+                    <div style={{ marginLeft: '12px' }}>{getStatusBadge(m.statut)}</div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-muted">Aucune mission</p>
+              <div style={{ textAlign: 'center', padding: '40px', color: '#a0aec0' }}>
+                <MapPin size={40} style={{ opacity: 0.3, marginBottom: '10px' }} />
+                <p style={{ margin: 0 }}>Aucune mission enregistrée</p>
+              </div>
             )}
           </div>
         </div>
 
-        <div className="col-lg-6">
-          <div className="card p-3">
-            <h5 className="card-title mb-3">Entretiens programmés</h5>
+        <div className="col-lg-5">
+          <div style={{ background: '#fff', borderRadius: '20px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <div style={{ background: 'linear-gradient(135deg,#742a2a,#c53030)', borderRadius: '10px', padding: '8px', display: 'flex' }}>
+                <Wrench size={18} color="#fff" />
+              </div>
+              <div>
+                <h5 style={{ margin: 0, fontWeight: 700, color: '#1a202c' }}>Entretiens programmés</h5>
+                <small style={{ color: '#718096' }}>{entretiens.length} opération{entretiens.length !== 1 ? 's' : ''} de maintenance</small>
+              </div>
+            </div>
             {recentEntretiens.length > 0 ? (
-              <div style={{ maxHeight: '350px', overflowY: 'auto' }}>
-                {recentEntretiens.map((entretien, idx) => (
-                  <div key={idx} className="border-bottom py-2 mb-2">
-                    <div className="d-flex justify-content-between">
-                      <small className="fw-bold">{entretien.type}</small>
-                      <span className="badge bg-warning">{entretien.statut}</span>
+              <div style={{ maxHeight: '340px', overflowY: 'auto' }}>
+                {recentEntretiens.map((e, i) => (
+                  <div key={i} style={{ padding: '12px', borderRadius: '12px', marginBottom: '8px', background: '#fff5f5', border: '1px solid #fed7d7' }}>
+                    <div style={{ fontWeight: 700, color: '#1a202c', fontSize: '0.86rem', marginBottom: '4px' }}>{e.type_entretien || '—'}</div>
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                        <Calendar size={11} /> {e.date_entretien ? new Date(e.date_entretien).toLocaleDateString('fr-FR') : '—'}
+                      </span>
+                      {e.prestataires && <span style={{ fontSize: '0.75rem', color: '#718096' }}>🔧 {e.prestataires}</span>}
+                      {e.cout_entretien && (
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#c53030' }}>
+                          {e.cout_entretien.toLocaleString('fr-FR')} FCFA
+                        </span>
+                      )}
                     </div>
-                    <small className="text-muted">📅 {new Date(entretien.date).toLocaleDateString()}</small>
+                    {e.vehicule && (
+                      <div style={{ fontSize: '0.72rem', color: '#a0aec0', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Car size={11} /> {e.vehicule.marque} {e.vehicule.modele} — {e.vehicule.immatriculation}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-muted">Aucun entretien</p>
+              <div style={{ textAlign: 'center', padding: '40px', color: '#a0aec0' }}>
+                <Wrench size={40} style={{ opacity: 0.3, marginBottom: '10px' }} />
+                <p style={{ margin: 0 }}>Aucun entretien enregistré</p>
+              </div>
             )}
           </div>
         </div>

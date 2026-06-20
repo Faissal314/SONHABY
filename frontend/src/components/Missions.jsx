@@ -196,7 +196,7 @@ const Missions = () => {
           {/* COLONNE MISSIONS INTERNES */}
           <div className="col-lg-6 border-end">
             <div className="bg-success bg-opacity-10 p-2 rounded mb-3 text-center">
-              <h4 className="fw-bold text-success mb-0">🏠 Missions Internes ({mInternes.length})</h4>
+              <h4 className="fw-bold text-success mb-0">Missions Internes ({mInternes.length})</h4>
             </div>
             <div className="row row-cols-1">
               {mInternes.length === 0 ? <p className="text-muted text-center py-3">Aucune mission interne.</p> : mInternes.map(renderMissionCard)}
@@ -206,7 +206,7 @@ const Missions = () => {
           {/* COLONNE MISSIONS EXTERNES */}
           <div className="col-lg-6 ps-lg-4">
             <div className="bg-primary bg-opacity-10 p-2 rounded mb-3 text-center">
-              <h4 className="fw-bold text-primary mb-0">🌍 Missions Externes ({mExternes.length})</h4>
+              <h4 className="fw-bold text-primary mb-0">Missions Externes ({mExternes.length})</h4>
             </div>
             <div className="row row-cols-1">
               {mExternes.length === 0 ? <p className="text-muted text-center py-3">Aucune mission externe.</p> : mExternes.map(renderMissionCard)}
@@ -230,11 +230,11 @@ const Missions = () => {
                 <Form.Label className="fw-bold">Type de Mission <span className="text-danger">*</span></Form.Label>
                 <div className="d-flex gap-4">
                   <Form.Check 
-                    type="radio" label="🏠 Mission Interne (Locale)" name="type_mission" id="radioInterne"
+                    type="radio" label="Mission Interne (Locale)" name="type_mission" id="radioInterne"
                     checked={form.type_mission === 'Interne'} onChange={() => set('type_mission', 'Interne')}
                   />
                   <Form.Check 
-                    type="radio" label="🌍 Mission Externe (Hors de Ouagadougou)" name="type_mission" id="radioExterne"
+                    type="radio" label="Mission Externe (Hors de Ouagadougou)" name="type_mission" id="radioExterne"
                     checked={form.type_mission === 'Externe'} onChange={() => set('type_mission', 'Externe')}
                   />
                 </div>
@@ -388,13 +388,13 @@ const Missions = () => {
               <div className="row mb-4">
                 <div className="col-md-6 border-end">
                   <h6 className="text-muted text-uppercase fw-bold small">Informations Générales & Références</h6>
-                  <p className="mb-2"><strong>🔢 N° d'ordre :</strong> {selectedMission.num_ordre || '—'}</p>
-                  <p className="mb-2"><strong>🏢 Direction :</strong> {selectedMission.direction || '—'}</p>
-                  <p className="mb-2"><strong>📅 Période administrative :</strong> <span className="text-capitalize">{selectedMission.mois}</span> {selectedMission.annee}</p>
-                  <p className="mb-2"><strong>📍 Destination :</strong> {selectedMission.destination}</p>
-                  <p className="mb-2"><strong>📝 Objet :</strong> {selectedMission.objet_mission || 'Aucun objet spécifié'}</p>
+                  <p className="mb-2"><strong>N° d'ordre :</strong> {selectedMission.num_ordre || '—'}</p>
+                  <p className="mb-2"><strong>Direction :</strong> {selectedMission.direction || '—'}</p>
+                  <p className="mb-2"><strong>Période administrative :</strong> <span className="text-capitalize">{selectedMission.mois}</span> {selectedMission.annee}</p>
+                  <p className="mb-2"><strong>Destination :</strong> {selectedMission.destination}</p>
+                  <p className="mb-2"><strong>Objet :</strong> {selectedMission.objet_mission || 'Aucun objet spécifié'}</p>
                   <p className="mb-2">
-                    <strong>🟢 Statut :</strong>{' '}
+                    <strong>Statut :</strong>{' '}
                     <span className={`badge ${selectedMission.statut === 'Confirmée' ? 'bg-success' : 'bg-warning text-dark'}`}>
                       {selectedMission.statut || 'En attente'}
                     </span>

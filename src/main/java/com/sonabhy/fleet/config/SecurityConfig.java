@@ -25,6 +25,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
     private final UtilisateurRepository utilisateurRepository;
@@ -50,6 +51,7 @@ public class SecurityConfig {
                 // 1. Endpoints publics (Authentification, Erreurs, Ressources statiques)
                 .requestMatchers(
                     new AntPathRequestMatcher("/api/auth/**"),
+                    new AntPathRequestMatcher("/api/test/**"),
                     new AntPathRequestMatcher("/login"),
                     new AntPathRequestMatcher("/error"),
                     new AntPathRequestMatcher("/resources/**")
@@ -77,6 +79,7 @@ public class SecurityConfig {
                 // 5. Accès Administrateur uniquement (Paramètres globaux, gestion des comptes utilisateurs)
                 .requestMatchers(
                     new AntPathRequestMatcher("/api/admin/**"),
+                    new AntPathRequestMatcher("/api/utilisateurs"),
                     new AntPathRequestMatcher("/api/utilisateurs/**")
                 ).hasRole("ADMIN")
 

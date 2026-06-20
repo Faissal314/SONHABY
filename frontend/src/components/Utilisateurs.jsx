@@ -14,7 +14,12 @@ const Utilisateurs = () => {
     setLoading(true);
     try {
       const response = await api.get('/utilisateurs');
-      setUtilisateurs(Array.isArray(response.data) ? response.data : []);
+      const resData = response.data;
+      const usersArray = Array.isArray(resData) ? resData : 
+                         (resData && Array.isArray(resData.data) ? resData.data : 
+                         (resData && Array.isArray(resData.content) ? resData.content : 
+                         (resData && Array.isArray(resData.utilisateurs) ? resData.utilisateurs : [])));
+      setUtilisateurs(usersArray);
     } catch (error) {
       console.error("Erreur récupération utilisateurs:", error);
       toast.error("Erreur lors du chargement des utilisateurs");

@@ -285,17 +285,21 @@ const AppContent = () => {
       />
 
       <main className="flex-grow-1" style={{ marginLeft: '280px', transition: 'all 0.3s' }}>
-        <header className="d-flex justify-content-between align-items-center p-3 sticky-top bg-white border-bottom shadow-sm">
-          <h4 className="fw-bold m-0 text-dark text-uppercase">
-            {activeTab === 'dashboard' ? 'Tableau de Bord' : 
-             activeTab === 'utilisateurs' ? 'Gestion des Utilisateurs' :
-             activeTab === 'parc' ? 'Parc Automobile' : 
-             activeTab === 'missions' ? 'Gestion des Missions' : 
-             activeTab === 'entretiens' ? 'Suivi des Entretiens' : 
-             activeTab === 'chauffeurs' ? 'Gestion des Chauffeurs' : 
-             activeTab === 'taches' ? 'Mes Tâches' : 
-             activeTab === 'stats' ? 'Statistiques & Rapports' : 'PROFIL'}
-          </h4>
+        <header className="glass-header d-flex justify-content-between align-items-center p-3 sticky-top shadow-sm" style={{ zIndex: 900 }}>
+          <div className="d-flex align-items-center gap-2">
+            <span className="text-muted fw-bold" style={{ fontSize: '0.9rem' }}>G-Parc</span>
+            <span className="text-muted" style={{ fontSize: '0.9rem' }}>/</span>
+            <h5 className="fw-bold m-0 text-dark" style={{ letterSpacing: '0.3px' }}>
+              {activeTab === 'dashboard' ? 'Tableau de Bord' : 
+               activeTab === 'utilisateurs' ? 'Gestion des Utilisateurs' :
+               activeTab === 'parc' ? 'Parc Automobile' : 
+               activeTab === 'missions' ? 'Gestion des Missions' : 
+               activeTab === 'entretiens' ? 'Suivi des Entretiens' : 
+               activeTab === 'chauffeurs' ? 'Gestion des Chauffeurs' : 
+               activeTab === 'taches' ? 'Mes Tâches' : 
+               activeTab === 'stats' ? 'Statistiques & Rapports' : 'Profil'}
+            </h5>
+          </div>
           
           <div className="d-flex align-items-center">
             <button 
@@ -326,7 +330,7 @@ const AppContent = () => {
           </div>
         </header>
 
-        <section className="p-4">
+        <section className="p-4" style={{ height: 'calc(100vh - 73px)', overflowY: 'auto' }}>
           <Routes>
             <Route path="/dashboard" element={
               <ProtectedRoute roles={['ADMIN', 'GESTIONNAIRE', 'CHAUFFEUR']}>
@@ -341,7 +345,7 @@ const AppContent = () => {
             <Route path="/entretiens" element={<ProtectedRoute roles={['ADMIN', 'GESTIONNAIRE']}><Entretiens /></ProtectedRoute>} />
             <Route path="/chauffeurs" element={<ProtectedRoute roles={['ADMIN', 'GESTIONNAIRE']}><div className="animate__animated animate__fadeIn">{showForm ? (<div><button className="btn btn-sm btn-link text-success fw-bold mb-3 text-decoration-none" onClick={() => { setShowForm(false); setEditingChauffeur(null); }}>← Retour à la liste</button><ChauffeurForm onSave={saveChauffeur} initialData={editingChauffeur} onCancel={() => { setShowForm(false); setEditingChauffeur(null); }} /></div>) : (<ChauffeurList data={chauffeurs} onAddClick={() => setShowForm(true)} onDelete={deleteChauffeur} onEdit={startEdit} />)}</div></ProtectedRoute>} />
             <Route path="/taches" element={<ProtectedRoute roles={['ADMIN', 'GESTIONNAIRE', 'CHAUFFEUR']}><Taches /></ProtectedRoute>} />
-            <Route path="/stats" element={<ProtectedRoute roles={['ADMIN', 'GESTIONNAIRE', 'CHAUFFEUR']}><Statistiques /></ProtectedRoute>} />
+            <Route path="/stats" element={<ProtectedRoute roles={['ADMIN', 'GESTIONNAIRE', 'CHAUFFEUR']}><Statistiques data={data} /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute roles={['ADMIN', 'GESTIONNAIRE', 'CHAUFFEUR']}><ProfileModal isOpen={isProfileOpen} onClose={() => { setIsProfileOpen(false); if (activeTab === 'profile') handleTabChange('dashboard'); }} currentUser={currentUser} /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>

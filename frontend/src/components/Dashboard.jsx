@@ -62,28 +62,28 @@ const Dashboard = ({ role }) => {
   const indisponibles = vehicules.filter(v => v.statut === 'Indisponible').length;
 
   const statsCards = [
-    { label: 'Total Véhicules', value: total, icon: <Car size={35} />, bg: 'bg-primary', text: 'text-white' },
-    { label: 'Disponibles', value: disponibles, icon: <CheckCircle size={35} />, bg: 'bg-success', text: 'text-white' },
-    { label: 'En Mission', value: enMission, icon: <MapPin size={35} />, bg: 'bg-warning', text: 'text-dark' },
-    { label: 'Entretiens', value: entretiens.length, icon: <Wrench size={35} />, bg: 'bg-danger', text: 'text-white' },
-    { label: 'Chauffeurs', value: countChauffeurs, icon: <Users size={35} />, bg: 'bg-info', text: 'text-white' }, 
+    { label: 'Total Véhicules', value: total, icon: <Car size={32} />, bg: 'bg-primary', text: 'text-white' },
+    { label: 'Disponibles', value: disponibles, icon: <CheckCircle size={32} />, bg: 'bg-success', text: 'text-white' },
+    { label: 'En Mission', value: enMission, icon: <MapPin size={32} />, bg: 'bg-warning', text: 'text-dark' },
+    { label: 'Entretiens', value: entretiens.length, icon: <Wrench size={32} />, bg: 'bg-danger', text: 'text-white' },
+    { label: 'Chauffeurs', value: countChauffeurs, icon: <Users size={32} />, bg: 'bg-info', text: 'text-white' },
   ];
 
   const chartData = [
-    { name: 'Disponibles', value: disponibles, color: '#198754' },
-    { name: 'En Mission', value: enMission, color: '#ffc107' },
-    { name: 'Indisponibles', value: indisponibles, color: '#dc3545' },
+    { name: 'Disponibles', value: disponibles, color: '#276749' },
+    { name: 'En Mission', value: enMission, color: '#d69e2e' },
+    { name: 'Indisponibles', value: indisponibles, color: '#c53030' },
   ];
 
   const recentMissions = [...missions].reverse().slice(0, 4);
   const recentEntretiens = [...entretiens].reverse().slice(0, 2);
 
   return (
-    <div className="container-fluid py-4" style={{ backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
+    <div className="container-fluid py-4" style={{ backgroundColor: '#f7fafc', minHeight: '100vh' }}>
 
       {/* En-tête */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold m-0">Tableau de Bord — SONABHY</h2>
+        <h2 className="fw-bold m-0 text-dark">Tableau de Bord — SONABHY</h2>
         <div className="d-flex align-items-center gap-3">
           {lastUpdate && <small className="text-muted">Dernière MàJ : {lastUpdate.toLocaleTimeString()}</small>}
           <button
@@ -101,16 +101,48 @@ const Dashboard = ({ role }) => {
       <div className="row g-3 mb-4">
         {statsCards.map((stat, i) => (
           <div className="col-md" key={`stat-card-${i}`}>
-            <div className={`card border-0 shadow-sm ${stat.bg} ${stat.text} h-100`} style={{ borderRadius: '12px' }}>
-              <div className="card-body p-3">
+            <div className="card h-100" style={{
+              borderRadius: '16px',
+              cursor: 'pointer',
+              border: '1px solid rgba(0,0,0,0.08)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+              background: stat.bg === 'bg-primary' ? '#2c5282' :
+                       stat.bg === 'bg-success' ? '#276749' :
+                       stat.bg === 'bg-warning' ? '#fefcbf' :
+                       stat.bg === 'bg-danger' ? '#c53030' :
+                       stat.bg === 'bg-info' ? '#2b6cb0' : '#ffffff',
+              color: stat.bg === 'bg-warning' ? '#1a202c' : '#ffffff',
+              transition: 'all 0.2s ease'
+            }} onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-4px)';
+              e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.12)';
+            }} onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+            }}>
+              <div className="card-body p-4">
                 <div className="d-flex justify-content-between align-items-center">
                   <div>
-                    <p className="small text-uppercase fw-bold mb-1 opacity-75">{stat.label}</p>
-                    <h2 className="display-6 fw-bold m-0">
+                    <small style={{
+                      fontSize: '0.7rem',
+                      letterSpacing: '1px',
+                      textTransform: 'uppercase',
+                      opacity: 0.9,
+                      fontWeight: 500
+                    }}>{stat.label}</small>
+                    <h3 className="m-0 fw-bold" style={{ fontSize: '2rem', lineHeight: 1 }}>
                       {loading && !lastUpdate ? '…' : stat.value}
-                    </h2>
+                    </h3>
                   </div>
-                  <div className="opacity-50">{stat.icon}</div>
+                  <div style={{
+                    opacity: 0.9,
+                    backgroundColor: 'rgba(255,255,255,0.15)',
+                    borderRadius: '12px',
+                    padding: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>{stat.icon}</div>
                 </div>
               </div>
             </div>

@@ -171,15 +171,15 @@ const Login = ({ handleLogin, loading, error }) => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '15px', fontSize: '13.5px', color: '#e2e8f0' }}>
-              <span style={inlineStyles.featureIcon}>🛡️</span>
+              <span style={inlineStyles.featureIcon}>✓</span>
               <span>Suivi sécurisé et traçabilité des véhicules</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '15px', fontSize: '13.5px', color: '#e2e8f0' }}>
-              <span style={inlineStyles.featureIcon}>🕒</span>
+              <span style={inlineStyles.featureIcon}>✓</span>
               <span>Gestion en temps réel des missions & chauffeurs</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '15px', fontSize: '13.5px', color: '#e2e8f0' }}>
-              <span style={inlineStyles.featureIcon}>⚡</span>
+              <span style={inlineStyles.featureIcon}>✓</span>
               <span>Optimisation des maintenances et du carburant</span>
             </div>
           </div>
@@ -214,7 +214,7 @@ const Login = ({ handleLogin, loading, error }) => {
                     Nom d'utilisateur ou Email
                   </label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>👤</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>U</span>
                     <input
                       name="email"
                       type="text"
@@ -230,7 +230,7 @@ const Login = ({ handleLogin, loading, error }) => {
                     Mot de passe
                   </label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>🔒</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>•</span>
                     <input
                       name="password"
                       type="password"
@@ -283,7 +283,7 @@ const Login = ({ handleLogin, loading, error }) => {
                     Votre adresse email de la SONABHY
                   </label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>✉️</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>@</span>
                     <input
                       type="email"
                       placeholder="votre.nom@sonabhy.bf"
@@ -322,7 +322,7 @@ const Login = ({ handleLogin, loading, error }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '15px' }}>
                   <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Nom complet</label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>👤</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>U</span>
                     <input type="text" placeholder="Ex: Adama Ouédraogo" style={inlineStyles.inputField} required />
                   </div>
                 </div>
@@ -330,7 +330,7 @@ const Login = ({ handleLogin, loading, error }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '15px' }}>
                   <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Email pro</label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>✉️</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>@</span>
                     <input type="email" placeholder="nom@sonabhy.bf" style={inlineStyles.inputField} required />
                   </div>
                 </div>
@@ -339,7 +339,7 @@ const Login = ({ handleLogin, loading, error }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '15px' }}>
                   <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Rôle demandé</label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>💼</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>R</span>
                     <select style={inlineStyles.selectField} required defaultValue="">
                       <option value="" disabled hidden>Sélectionnez votre rôle</option>
                       <option value="GESTIONNAIRE">Gestionnaire du parc</option>
@@ -353,7 +353,7 @@ const Login = ({ handleLogin, loading, error }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '20px' }}>
                   <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Mot de passe souhaité</label>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>🔒</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', zIndex: 10 }}>•</span>
                     <input type="password" placeholder="••••••" style={inlineStyles.inputField} required />
                   </div>
                 </div>
